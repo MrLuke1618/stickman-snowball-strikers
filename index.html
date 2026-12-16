@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Stickman Snowball Strikers: Holiday Cup</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      (function () {
+        // Dual-Target PlatformBridge: 'youtube_playable' (default) or 'admob_mobile'
+        var mode = 'youtube_playable';
+        var completedMatches = 0;
+
+        function suspendGameAudio() {
+          try {
+            if (typeof window.__sssSuspendAudioForAd === 'function') {
+              window.__sssSuspendAudioForAd();
+            }
+          } catch (e) {}
+        }
+
+        function resumeGameAudio() {
+          try {
+            if (typeof window.__sssResumeAudioAfterAd === 'function') {
+              window.__sssResumeAudioAfterAd();
+            }
+          } catch (e) {}
+        }
+
+        window.PlatformBridge = {
+          mode: mode,
+          isYouTubePlayable: function () {
+            return this.mode === 'youtube_playable';
+          },
+          isAdMobMobile: function () {
+            return this.mode === 'admob_mobile';
+          },
+          showRewardedAd: function (placement, onRewardCallback) {
+            if (this.mode === 'youtube_playable') {
+              // Self-contained YouTube Playables mode: zero external ad scripts
+              if (typeof onRewardCallback === 'function') {
+                onRewardCallback({
+                  granted: true,
+                  source: 'youtube_native',
+                  placement: placement || 'default',
+                });
+              }
+              return Promise.resolve(true);
+            }
+
+            // admob_mobile Mode (Capacitor Android & iOS AdMob build)
+            suspendGameAudio();
+            var capacitorAdMob =
+              window.Capacitor &&
+              window.Capacitor.Plugins &&
+              window.Capacitor.Plugins.AdMob;
+            if (
+              capacitorAdMob &&
+              typeof capacitorAdMob.showRewardVideoAd === 'function'
+            ) {
+              return Promise.resolve(
+                capacitorAdMob.showRewardVideoAd({adId: placement || 'rewarded'}),
+              )
+                .then(function () {
+                  resumeGameAudio();
+                  if (typeof onRewardCallback === 'function') {
+                    onRewardCallback({
+                      granted: true,
+                      source: 'admob_rewarded',
+                      placement: placement || 'rewarded',
+                    });
+                  }
+                  return true;
+                })
+                .catch(function () {
+                  resumeGameAudio();
+                  return false;
+                });
+            }
+
+            resumeGameAudio();
+            if (typeof onRewardCallback === 'function') {
+              onRewardCallback({
+                granted: true,
+                source: 'admob_fallback',
+                placement: placement || 'rewarded',
+              });
+            }
+            return Promise.resolve(true);
+          },
+          showInterstitialAd: function () {
+            if (this.mode !== 'admob_mobile') {
+              return Promise.resolve(false);
+            }
+            completedMatches += 1;
+            if (completedMatches % 3 !== 0) {
+              return Promise.resolve(false);
+            }
+            suspendGameAudio();
+            var capacitorAdMob =
+              window.Capacitor &&
+              window.Capacitor.Plugins &&
+              window.Capacitor.Plugins.AdMob;
+            if (
+              capacitorAdMob &&
+              typeof capacitorAdMob.showInterstitial === 'function'
+            ) {
+              return Promise.resolve(capacitorAdMob.showInterstitial())
+                .then(function () {
+                  resumeGameAudio();
+                  return true;
+                })
+                .catch(function () {
+                  resumeGameAudio();
+                  return false;
+                });
+            }
+            resumeGameAudio();
+            return Promise.resolve(false);
+          },
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="./bundle.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "schema": [
+    {
+      "name": "startingLives",
+      "type": "number",
+      "label": "Starting Lives (Stars)",
+      "default": 3,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    },
+    {
+      "name": "targetWinScore",
+      "type": "number",
+      "label": "Holiday Cup Score Goal",
+      "default": 2500,
+      "min": 1000,
+      "max": 5000,
+      "step": 250
+    },
+    {
+      "name": "targetWinStreak",
+      "type": "number",
+      "label": "Holiday Cup Streak Goal",
+      "default": 10,
+      "min": 4,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "name": "magnusStrength",
+      "type": "number",
+      "label": "Curve Spin Multiplier",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 1.8,
+      "step": 0.1
+    },
+    {
+      "name": "aftertouchStrength",
+      "type": "number",
+      "label": "Mid-Air Aftertouch Force",
+      "default": 6.2,
+      "min": 2.0,
+      "max": 12.0,
+      "step": 0.5
+    },
+    {
+      "name": "shotPowerScale",
+      "type": "number",
+      "label": "Shot Power Scale",
+      "default": 1.0,
+      "min": 0.7,
+      "max": 1.4,
+      "step": 0.1
+    },
+    {
+      "name": "enableSlowMoHighlight",
+      "type": "boolean",
+      "label": "Slow-Mo Top-Bin Camera",
+      "default": true
+    },
+    {
+      "name": "defaultMusicVolume",
+      "type": "number",
+      "label": "Default Music Volume",
+      "default": 0.25,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ],
+  "values": {
+    "startingLives": 3,
+    "targetWinScore": 2500,
+    "targetWinStreak": 10,
+    "magnusStrength": 1.0,
+    "aftertouchStrength": 6.2,
+    "shotPowerScale": 1.0,
+    "enableSlowMoHighlight": true,
+    "defaultMusicVolume": 0.25
+  }
+}
